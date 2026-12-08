@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WE ALL PDF - Free PDF Maker</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f1f5f9;
+  margin: 0;
+  text-align: center;
+}
+header {
+  background: #183153;
+  color: white;
+  padding: 25px;
+}
+main {
+  max-width: 700px;
+  margin: 30px auto;
+  padding: 20px;
+  background: white;
+  border-radius: 12px;
+}
+textarea, input {
+  width: 95%;
+  padding: 12px;
+  margin: 10px 0;
+  box-sizing: border-box;
+}
+textarea {
+  height: 180px;
+}
+button {
+  background: #1769aa;
+  color: white;
+  border: 0;
+  padding: 13px 22px;
+  border-radius: 7px;
+  cursor: pointer;
+  margin: 8px;
+}
+#document {
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 15px;
+  background: white;
+  color: black;
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>WE ALL PDF</h1>
+<p>Free Online PDF Maker</p>
+<p>বিনামূল্যে PDF তৈরি করুন</p>
+</header>
+
+<main>
+<h2>Text to PDF</h2>
+<input id="title" placeholder="PDF Title / PDF-এর নাম">
+
+<textarea id="content"
+placeholder="এখানে আপনার লেখা লিখুন..."></textarea>
+
+<button onclick="makePDF()">Create PDF</button>
+
+<hr>
+
+<h2>Image to PDF</h2>
+<input type="file" id="image"
+accept="image/*" multiple>
+
+<button onclick="imagePDF()">Convert Image to PDF</button>
+
+<div id="document"></div>
+</main>
+
+<script>
+function makePDF() {
+  const title = document.getElementById("title").value || "My PDF";
+  const content = document.getElementById("content").value;
+
+  if (!content.trim()) {
+    alert("Please enter some text!");
+    return;
+  }
+
+  const doc = document.getElementById("document");
+  doc.innerHTML = "";
+
+  const heading = document.createElement("h2");
+  heading.textContent = title;
+  doc.appendChild(heading);
+
+  const paragraph = document.createElement("p");
+  paragraph.textContent = content;
+  paragraph.style.whiteSpace = "pre-wrap";
+  doc.appendChild(paragraph);
+
+  html2pdf().set({
+    margin: 10,
+    filename: title + ".pdf",
+    image: {type: "jpeg", quality: 0.98},
+    html2canvas: {scale: 2},
+    jsPDF: {unit: "mm", format: "a4", orientation: "portrait"}
+  }).from(doc).save();
+}
+
+async function imagePDF() {
+  const files = document.getElementById("image").files;
+
+  if (!files.length) {
+    alert("Please select images!");
+    return;
+  }
+
+  const doc = document.getElementById("document");
+  doc.innerHTML = "";
+
+  for (const file of files) {
+    if (!file.type.startsWith("image/")) continue;
+
+    const url = URL.createObjectURL(file);
+    const img = document.createElement("img");
+    img.src = url;
+    img.style.width = "100%";
+    img.style.marginBottom = "15px";
+    doc.appendChild(img);
+  }
+
+  await Promise.all(
+    Array.from(doc.querySelectorAll("img")).map(img =>
+      new Promise(resolve => {
+        img.onload = resolve;
+        img.onerror = resolve;
+      })
+    )
+  );
+
+  await html2pdf().set({
+    margin: 8,
+    filename: "Images.pdf",
+    image: {type: "jpeg", quality: 0.95},
+    html2canvas: {scale: 2},
+    jsPDF: {unit: "mm", format: "a4"}
+  }).from(doc).save();
+
+  doc.querySelectorAll("img").forEach(img =>
+    URL.revokeObjectURL(img.src)
+  );
+}
+</script>
+
+</body>
+</html>
